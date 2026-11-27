@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-public class Main {
+public class  Main {
 
     static final String PRODUCTOS = "productos.config";    // inventario (editable)
     static final String CARPETA_BD = "bd";                 // "base de datos" local
@@ -184,11 +184,11 @@ public class Main {
         return lista;
     }
 
-    static void guardarProductos(List<Producto> lista, String ruta) throws IOException {
-        List<String> lineas = new ArrayList<>();
-        lineas.add("# Inventario de productos");
-        lineas.add("# Formato: nombre = precio, cantidad");
-        for (Producto p : lista)
+                        static void guardarProductos(List<Producto> lista, String ruta) throws IOException {
+                            List<String> lineas = new ArrayList<>();
+                            lineas.add("# Inventario de productos");
+                            lineas.add("# Formato: nombre = precio, cantidad");
+                            for (Producto p : lista)
             lineas.add(p.nombre + " = " + String.format(Locale.US, "%.2f", p.precio) + ", " + p.cantidad);
         Files.write(Paths.get(ruta), lineas, StandardCharsets.UTF_8);
     }
