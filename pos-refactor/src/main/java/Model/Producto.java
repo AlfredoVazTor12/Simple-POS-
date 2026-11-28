@@ -8,7 +8,7 @@ public class Producto {
     private int stock;
     private double precio;
 
-    public Videojuego(String titulo, String plataforma, String desarrollador, int stock, double precio) {
+    public Producto(String titulo, String plataforma, String desarrollador, int stock, double precio) {
         this.titulo = titulo;
         this.plataforma = plataforma;
         this.desarrollador = desarrollador;
@@ -16,7 +16,7 @@ public class Producto {
         this.precio = precio;
     }
 
-    public Videojuego(int idProducto, String titulo, String plataforma, String desarrollador, int stock, double precio) {
+    public Producto(int idProducto, String titulo, String plataforma, String desarrollador, int stock, double precio) {
         this.idProducto = idProducto;
         this.titulo = titulo;
         this.plataforma = plataforma;
