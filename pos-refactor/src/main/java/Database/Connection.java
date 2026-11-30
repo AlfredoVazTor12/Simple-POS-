@@ -18,6 +18,33 @@ public class Connection {
     private static final String USER = System.getenv().getOrDefault("DB_USER", "root");
     private static final String PASS = System.getenv().getOrDefault("DB_PASS", "root123");
 
-    private static final String URL = "jdbc:mysql://localhost:13306/tienda_videojuegos"
+    private static final String URL = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DB
+            + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
 
+    private Connection(){
+        try {
+            this.conexion = DriverManager.getConnection(URL,USER,PASS);
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al conectar con la base de datos");
+        }
+    }
+
+    public static synchronized Connection getInstance(){
+        if (instancia == null || instancia.estaCerrada()){
+            instancia = new Connection();
+        }
+        return instancia;
+    }
+
+    public java.sql.Connection getConnection() {
+        return conexion;
+    }
+
+    public boolean estaCerrada() {
+        try {
+            return conexion == null || conexion.isClosed();
+        } catch (SQLException e) {
+            return true;
+        }
+    }
 }
