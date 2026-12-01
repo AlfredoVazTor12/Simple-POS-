@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-public class  Main {
+public class OldMainV2 {
 
     static final String PRODUCTOS = "productos.config";    // inventario (editable)
     static final String CARPETA_BD = "bd";                 // "base de datos" local

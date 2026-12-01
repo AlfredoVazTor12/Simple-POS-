@@ -9,8 +9,8 @@ import java.util.List;
 // Interfaz gráfica del punto de venta. Reutiliza la lógica de Main.
 public class VentanaPOS extends JFrame {
 
-    private List<Main.Producto> productos = new ArrayList<>();
-    private final List<Main.Item> carrito = new ArrayList<>();
+    private List<OldMain.Producto> productos = new ArrayList<>();
+    private final List<OldMain.Item> carrito = new ArrayList<>();
 
     private final DefaultTableModel modeloProductos = crearModelo("Libro", "Precio", "Existencias");
     private final DefaultTableModel modeloCarrito = crearModelo("Libro", "Cantidad", "Importe");
@@ -85,22 +85,22 @@ public class VentanaPOS extends JFrame {
         int fila = tablaProductos.getSelectedRow();
         if (fila < 0) { aviso("Selecciona un libro de la lista."); return; }
 
-        Main.Producto p = productos.get(fila);
+        OldMain.Producto p = productos.get(fila);
         int cant = (int) spCantidad.getValue();
-        if (!Main.hayStock(p, cant)) {
+        if (!OldMain.hayStock(p, cant)) {
             aviso("Existencias insuficientes. Solo hay " + p.cantidad);
             return;
         }
 
         p.cantidad -= cant;   // se descuenta en memoria; se guarda al cerrar la venta
-        carrito.add(new Main.Item(p.nombre, cant, p.precio));
+        carrito.add(new OldMain.Item(p.nombre, cant, p.precio));
         refrescar();
     }
 
     private void cerrarVenta() {
         if (carrito.isEmpty()) { aviso("No hay libros en la venta."); return; }
 
-        double total = Main.calcularTotal(Main.calcularSubtotal(carrito));
+        double total = OldMain.calcularTotal(OldMain.calcularSubtotal(carrito));
         String pago = (String) cbPago.getSelectedItem();
 
         int r = JOptionPane.showConfirmDialog(this,
@@ -109,8 +109,8 @@ public class VentanaPOS extends JFrame {
         if (r != JOptionPane.YES_OPTION) return;
 
         try {
-            Main.guardarProductos(productos, Main.PRODUCTOS);
-            Main.registrarVenta(carrito, total, pago, Main.VENTAS_ACTUAL);
+            OldMain.guardarProductos(productos, OldMain.PRODUCTOS);
+            OldMain.registrarVenta(carrito, total, pago, OldMain.VENTAS_ACTUAL);
         } catch (IOException e) {
             aviso("Error al guardar: " + e.getMessage());
             return;
@@ -126,17 +126,17 @@ public class VentanaPOS extends JFrame {
     }
 
     private void hacerCorte() {
-        if (Main.corte(Main.VENTAS_ACTUAL, Main.CARPETA_BD)) aviso("Corte realizado.");
+        if (OldMain.corte(OldMain.VENTAS_ACTUAL, OldMain.CARPETA_BD)) aviso("Corte realizado.");
         else aviso("No hay ventas para cortar.");
     }
 
     // ---------- Apoyo ----------
     private void cargarInventario() {
         try {
-            productos = Main.cargarProductos(Main.PRODUCTOS);
+            productos = OldMain.cargarProductos(OldMain.PRODUCTOS);
         } catch (IOException | RuntimeException e) {
             productos = new ArrayList<>();
-            aviso("No se pudo leer " + Main.PRODUCTOS + ": " + e.getMessage());
+            aviso("No se pudo leer " + OldMain.PRODUCTOS + ": " + e.getMessage());
         }
         refrescar();
     }
@@ -144,15 +144,15 @@ public class VentanaPOS extends JFrame {
     // Redibuja las tablas y los totales con los datos actuales
     private void refrescar() {
         modeloProductos.setRowCount(0);
-        for (Main.Producto p : productos)
+        for (OldMain.Producto p : productos)
             modeloProductos.addRow(new Object[]{p.nombre, String.format("$%.2f", p.precio), p.cantidad});
 
         modeloCarrito.setRowCount(0);
-        for (Main.Item it : carrito)
+        for (OldMain.Item it : carrito)
             modeloCarrito.addRow(new Object[]{it.nombre, it.cantidad, String.format("$%.2f", it.precio * it.cantidad)});
 
-        double subtotal = Main.calcularSubtotal(carrito);
-        double total = Main.calcularTotal(subtotal);
+        double subtotal = OldMain.calcularSubtotal(carrito);
+        double total = OldMain.calcularTotal(subtotal);
         lblSubtotal.setText(String.format("Subtotal: $%.2f", subtotal));
         lblIva.setText(String.format("IVA 16%%: $%.2f", total - subtotal));
         lblTotal.setText(String.format("TOTAL: $%.2f", total));
@@ -170,7 +170,7 @@ public class VentanaPOS extends JFrame {
     }
 
     public static void main(String[] args) {
-        new File(Main.CARPETA_BD).mkdirs();
+        new File(OldMain.CARPETA_BD).mkdirs();
         SwingUtilities.invokeLater(() -> new VentanaPOS().setVisible(true));
     }
 }

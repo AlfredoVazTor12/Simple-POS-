@@ -10,56 +10,56 @@ class MainTest {
 
     @Test
     void subtotalSumaVariosLibros() {
-        List<Main.Item> carrito = List.of(
-            new Main.Item("A", 2, 100.0),   // 200
-            new Main.Item("B", 1, 50.0));   // 50
-        assertEquals(250.0, Main.calcularSubtotal(carrito), 0.001);
+        List<OldMain.Item> carrito = List.of(
+            new OldMain.Item("A", 2, 100.0),   // 200
+            new OldMain.Item("B", 1, 50.0));   // 50
+        assertEquals(250.0, OldMain.calcularSubtotal(carrito), 0.001);
     }
 
     @Test
     void subtotalDeCarritoVacioEsCero() {
-        assertEquals(0.0, Main.calcularSubtotal(new ArrayList<>()), 0.001);
+        assertEquals(0.0, OldMain.calcularSubtotal(new ArrayList<>()), 0.001);
     }
 
     @Test
     void totalAgregaIvaDel16() {
-        assertEquals(116.0, Main.calcularTotal(100.0), 0.001);
+        assertEquals(116.0, OldMain.calcularTotal(100.0), 0.001);
     }
 
     @Test
     void buscarIgnoraMayusculas() {
-        List<Main.Producto> l = List.of(new Main.Producto("El principito", 120, 5));
-        assertNotNull(Main.buscar(l, "EL PRINCIPITO"));
+        List<OldMain.Producto> l = List.of(new OldMain.Producto("El principito", 120, 5));
+        assertNotNull(OldMain.buscar(l, "EL PRINCIPITO"));
     }
 
     @Test
     void buscarDevuelveNullSiNoExiste() {
-        assertNull(Main.buscar(new ArrayList<>(), "X"));
+        assertNull(OldMain.buscar(new ArrayList<>(), "X"));
     }
 
     @Test
     void hayStockValidaCantidades() {
-        Main.Producto p = new Main.Producto("L", 10, 3);
-        assertTrue(Main.hayStock(p, 3));
-        assertFalse(Main.hayStock(p, 4));
-        assertFalse(Main.hayStock(p, 0));
-        assertFalse(Main.hayStock(p, -1));
-        assertFalse(Main.hayStock(null, 1));
+        OldMain.Producto p = new OldMain.Producto("L", 10, 3);
+        assertTrue(OldMain.hayStock(p, 3));
+        assertFalse(OldMain.hayStock(p, 4));
+        assertFalse(OldMain.hayStock(p, 0));
+        assertFalse(OldMain.hayStock(p, -1));
+        assertFalse(OldMain.hayStock(null, 1));
     }
 
     @Test
     void soloAceptaEfectivoOTarjeta() {
-        assertTrue(Main.metodoPagoValido("efectivo"));
-        assertTrue(Main.metodoPagoValido("tarjeta"));
-        assertFalse(Main.metodoPagoValido("cheque"));
+        assertTrue(OldMain.metodoPagoValido("efectivo"));
+        assertTrue(OldMain.metodoPagoValido("tarjeta"));
+        assertFalse(OldMain.metodoPagoValido("cheque"));
     }
 
     @Test
     void guardarYCargarMantieneDatos(@TempDir Path dir) throws Exception {
         String ruta = dir.resolve("p.txt").toString();
-        Main.guardarProductos(List.of(new Main.Producto("Libro", 99.5, 3)), ruta);
+        OldMain.guardarProductos(List.of(new OldMain.Producto("Libro", 99.5, 3)), ruta);
 
-        Main.Producto p = Main.cargarProductos(ruta).get(0);
+        OldMain.Producto p = OldMain.cargarProductos(ruta).get(0);
         assertEquals("Libro", p.nombre);
         assertEquals(99.5, p.precio, 0.001);
         assertEquals(3, p.cantidad);
@@ -70,12 +70,12 @@ class MainTest {
         Path actual = dir.resolve("ventas_actual.txt");
         Files.writeString(actual, "venta");
 
-        assertTrue(Main.corte(actual.toString(), dir.toString()));
+        assertTrue(OldMain.corte(actual.toString(), dir.toString()));
         assertFalse(Files.exists(actual));   // la próxima venta creará uno nuevo
     }
 
     @Test
     void corteSinVentasDevuelveFalse(@TempDir Path dir) {
-        assertFalse(Main.corte(dir.resolve("no_existe.txt").toString(), dir.toString()));
+        assertFalse(OldMain.corte(dir.resolve("no_existe.txt").toString(), dir.toString()));
     }
 }

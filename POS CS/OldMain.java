@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-public class Main {
+public class OldMain {
 
     static final String PRODUCTOS = "productos.txt";       // inventario (editable)
     static final String CARPETA_BD = "bd";                 // "base de datos" local

@@ -1,8 +1,9 @@
 package Database;
 
-import java.net.ConnectException;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 
 public class Connection {
@@ -10,7 +11,7 @@ public class Connection {
     aqui va la coneccion de la base de datos con sigleton
      */
     private static Connection instancia;
-    private java.sql.Connection conexion;
+    private final java.sql.Connection conexion;
 
     private static final String HOST = System.getenv().getOrDefault("DB_HOST", "localhost");
     private static final String PORT = System.getenv().getOrDefault("DB_PORT", "13306");
@@ -47,4 +48,24 @@ public class Connection {
             return true;
         }
     }
+
+    public PreparedStatement Query(String query, Object... params) throws SQLException{
+        java.sql.Connection connection = getInstance().getConnection();
+        PreparedStatement stmt = connection.prepareStatement(query);
+
+        for (int i = 0; i < params.length; i++){
+            stmt.setObject(i + 1, params[i]);
+        }
+
+        return stmt;
+    }
+
+    public PreparedStatement QueryWithKeys(String sql, Object... params) throws SQLException {
+        PreparedStatement stmt = getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        for (int i = 0; i < params.length; i++) {
+            stmt.setObject(i + 1, params[i]);
+        }
+        return stmt;
+    }
+
 }
