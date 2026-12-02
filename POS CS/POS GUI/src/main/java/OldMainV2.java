@@ -1,19 +1,20 @@
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-public class Main {
+public class OldMainV2 {
 
-    static final String PRODUCTOS = "productos.txt";       // inventario (editable)
+    static final String PRODUCTOS = "productos.config";    // inventario (editable)
     static final String CARPETA_BD = "bd";                 // "base de datos" local
     static final String VENTAS_ACTUAL = CARPETA_BD + "/ventas_actual.txt";
     static final double IVA = 0.16;
 
     static Scanner in = new Scanner(System.in);
 
-    // Un producto del inventario: nombre,precio,cantidad
+    // Un producto del inventario
     static class Producto {
         String nombre; double precio; int cantidad;
         Producto(String nombre, double precio, int cantidad) {
@@ -29,6 +30,7 @@ public class Main {
         }
     }
 
+    // Versión de consola (la GUI está en VentanaPOS)
     public static void main(String[] args) throws IOException {
         new File(CARPETA_BD).mkdirs();   // crea la carpeta si no existe
 
@@ -65,7 +67,7 @@ public class Main {
         return pago.equals("efectivo") || pago.equals("tarjeta");
     }
 
-    // ---------- VENTA ----------
+    // ---------- VENTA (consola) ----------
     static void vender() throws IOException {
         List<Producto> productos = cargarProductos(PRODUCTOS);
         List<Item> carrito = new ArrayList<>();
@@ -103,7 +105,6 @@ public class Main {
 
         if (carrito.isEmpty()) { System.out.println("Venta vacía."); return; }
 
-        // Sumatoria + IVA
         double subtotal = calcularSubtotal(carrito);
         double total = calcularTotal(subtotal);
         double iva = total - subtotal;
@@ -116,7 +117,6 @@ public class Main {
             return;
         }
 
-        // Método de pago
         String pago;
         while (true) {
             System.out.print("Método de pago (efectivo/tarjeta): ");
@@ -125,16 +125,19 @@ public class Main {
             System.out.println("Solo se acepta efectivo o tarjeta.");
         }
 
-        guardarProductos(productos, PRODUCTOS);   // actualiza inventario
+        guardarProductos(productos, PRODUCTOS);                  // actualiza inventario
+        registrarVenta(carrito, total, pago, VENTAS_ACTUAL);     // escribe en bd/
+        System.out.println("Venta cerrada.");
+    }
 
-        // Escribe en el archivo de ventas (true = agregar al final)
-        try (FileWriter fw = new FileWriter(VENTAS_ACTUAL, true)) {
+    // Agrega la venta al final del archivo de ventas actual (lo crea si no existe)
+    static void registrarVenta(List<Item> carrito, double total, String pago, String archivo) throws IOException {
+        try (FileWriter fw = new FileWriter(archivo, StandardCharsets.UTF_8, true)) {
             for (Item it : carrito)
                 fw.write(it.nombre + " x" + it.cantidad + "\n");
             fw.write(String.format("TOTAL: $%.2f | PAGO: %s%n", total, pago.toUpperCase()));
             fw.write("----------\n");
         }
-        System.out.println("Venta cerrada.");
     }
 
     // ---------- CORTE ----------
@@ -149,30 +152,44 @@ public class Main {
         return actual.renameTo(cerrado);
     }
 
-    // ---------- INVENTARIO ----------
+    // ---------- INVENTARIO (productos.config) ----------
     static Producto buscar(List<Producto> lista, String nombre) {
         for (Producto p : lista)
             if (p.nombre.equalsIgnoreCase(nombre)) return p;
         return null;
     }
 
+    // Formato de cada línea:  nombre = precio, cantidad   (las líneas con # son comentarios)
     static List<Producto> cargarProductos(String ruta) throws IOException {
         List<Producto> lista = new ArrayList<>();
-        for (String linea : Files.readAllLines(Paths.get(ruta))) {
-            if (linea.trim().isEmpty()) continue;
-            String[] partes = linea.split(",");
-            lista.add(new Producto(
-                partes[0].trim(),
-                Double.parseDouble(partes[1].trim()),
-                Integer.parseInt(partes[2].trim())));
+        File archivo = new File(ruta);
+        if (!archivo.exists())
+            throw new IOException("No existe el archivo. Debe estar en: " + archivo.getAbsolutePath());
+        List<String> lineas = Files.readAllLines(Paths.get(ruta), StandardCharsets.UTF_8);
+        for (int i = 0; i < lineas.size(); i++) {
+            String linea = lineas.get(i).replace("\uFEFF", "").trim();   // quita BOM si existe
+            if (linea.isEmpty() || linea.startsWith("#")) continue;
+            try {
+                String[] clave = linea.split("=");       // [nombre, "precio, cantidad"]
+                String[] valor = clave[1].split(",");    // [precio, cantidad]
+                lista.add(new Producto(
+                    clave[0].trim(),
+                    Double.parseDouble(valor[0].trim()),
+                    Integer.parseInt(valor[1].trim())));
+            } catch (RuntimeException e) {
+                throw new IOException("Línea " + (i + 1) + " inválida en " + ruta
+                    + " (formato: nombre = precio, cantidad): " + linea);
+            }
         }
         return lista;
     }
 
-    static void guardarProductos(List<Producto> lista, String ruta) throws IOException {
-        try (PrintWriter pw = new PrintWriter(ruta)) {
-            for (Producto p : lista)
-                pw.println(p.nombre + "," + String.format(Locale.US, "%.2f", p.precio) + "," + p.cantidad);
-        }
+                        static void guardarProductos(List<Producto> lista, String ruta) throws IOException {
+                            List<String> lineas = new ArrayList<>();
+                            lineas.add("# Inventario de productos");
+                            lineas.add("# Formato: nombre = precio, cantidad");
+                            for (Producto p : lista)
+            lineas.add(p.nombre + " = " + String.format(Locale.US, "%.2f", p.precio) + ", " + p.cantidad);
+        Files.write(Paths.get(ruta), lineas, StandardCharsets.UTF_8);
     }
 }
