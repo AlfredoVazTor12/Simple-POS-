@@ -9,6 +9,11 @@ public class Main {
         }
 
         Actions actions = new Actions();
-        actions.crearUsuario("beto","beto1234", false);
+        try{
+            actions.crearUsuario("beto","beto1234", false);
+        } catch(SQLException e){
+            System.out.println("Usuario ya creado u ocurrio un error al inscribir " + e.getMessage());
+        }
+        System.out.println("Sigo vivo");
     }
 }
