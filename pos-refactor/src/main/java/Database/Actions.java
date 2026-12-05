@@ -1,5 +1,8 @@
 package Database;
 
+import Model.DetallesFactura;
+import Model.Factura;
+import Model.Producto;
 import Model.Usuario;
 
 import java.sql.*;
@@ -7,9 +10,6 @@ import java.sql.Date;
 import java.util.*;
 
 public class Actions {
-    /*
-    aqui van las acciones relacionadas con la base de datos(CRUD)
-     */
     Connection connection;
 
     public Actions(){
@@ -54,19 +54,18 @@ public class Actions {
     }
 
     // ==================== READ ====================
-
-    //to do: refactorizar para usar con los modelos/entidades
-    public String[] buscarUsuarioLogin(String usuario, String contrasenia) throws SQLException {
+    public Usuario buscarUsuarioLogin(String nombreUsuario, String contrasenia) throws SQLException {
         try (PreparedStatement stmt = connection.Query(
-                "SELECT id_usuario, usuario, administrador FROM usuario WHERE usuario = ? AND contrasenia = ?",
-                usuario, contrasenia);
+                "SELECT id_usuario, usuario, contrasenia, administrador FROM usuario WHERE usuario = ? AND contrasenia = ?",
+                nombreUsuario, contrasenia);
              ResultSet rs = stmt.executeQuery()) {
             if (rs.next()) {
-                return new String[]{
-                        String.valueOf(rs.getInt("id_usuario")),
-                        rs.getString("usuario"),
-                        String.valueOf(rs.getBoolean("administrador"))
-                };
+                return new Usuario(
+                        rs.getInt("id_usuario"),
+                        rs.getNString("usuario"),
+                        rs.getString("contrasenia"),
+                        rs.getBoolean("administrador")
+                );
             }
             return null;
         }
@@ -74,10 +73,9 @@ public class Actions {
 
     public List<Usuario> leerUsuarios() throws SQLException {
         List<Usuario> lista = new ArrayList<>();
-        try (PreparedStatement stmt = connection.Query("SELECT id_usuario, usuario, administrador FROM usuario");
+        try (PreparedStatement stmt = connection.Query("SELECT id_usuario, usuario, contrasenia, administrador FROM usuario");
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                lista.add(Usuario.set);
                 lista.add(new Usuario(
                         rs.getInt("id_usuario"),
                         rs.getString("usuario"),
@@ -89,53 +87,53 @@ public class Actions {
         return lista;
     }
 
-    public List<String[]> leerProductos() throws SQLException {
-        List<String[]> lista = new ArrayList<>();
+    public List<Producto> leerProductos() throws SQLException {
+        List<Producto> lista = new ArrayList<>();
         try (PreparedStatement stmt = connection.Query("SELECT * FROM producto");
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                lista.add(new String[]{
-                        String.valueOf(rs.getInt("id_producto")),
+                lista.add(new Producto(
+                        rs.getInt("id_producto"),
                         rs.getString("producto"),
                         rs.getString("plataforma"),
                         rs.getString("desarrollador"),
-                        String.valueOf(rs.getInt("stock")),
-                        String.valueOf(rs.getDouble("precio"))
-                });
+                        rs.getInt("stock"),
+                        rs.getDouble("precio")
+                ));
             }
         }
         return lista;
     }
 
-    public List<String[]> leerFacturas() throws SQLException {
-        List<String[]> lista = new ArrayList<>();
+    public List<Factura> leerFacturas() throws SQLException {
+        List<Factura> lista = new ArrayList<>();
         try (PreparedStatement stmt = connection.Query("SELECT * FROM factura");
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                lista.add(new String[]{
-                        String.valueOf(rs.getInt("id_factura")),
+                lista.add(new Factura(
+                        rs.getInt("id_factura"),
                         String.valueOf(rs.getDate("fecha")),
-                        String.valueOf(rs.getInt("id_usuario")),
-                        String.valueOf(rs.getDouble("monto_total"))
-                });
+                        rs.getInt("id_usuario"),
+                        rs.getDouble("monto_total")
+                ));
             }
         }
         return lista;
     }
 
-    public List<String[]> leerDetallesFactura(int idFactura) throws SQLException {
-        List<String[]> lista = new ArrayList<>();
+    public List<DetallesFactura> leerDetallesFactura(int idFactura) throws SQLException {
+        List<DetallesFactura> lista = new ArrayList<>();
         try (PreparedStatement stmt = connection.Query(
                 "SELECT * FROM detalles_factura WHERE id_factura = ?", idFactura);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                lista.add(new String[]{
-                        String.valueOf(rs.getInt("id_detalles_factura")),
-                        String.valueOf(rs.getInt("id_producto")),
-                        String.valueOf(rs.getInt("cantidad")),
-                        String.valueOf(rs.getDouble("precio_unitario")),
-                        String.valueOf(rs.getInt("id_factura"))
-                });
+                lista.add(new DetallesFactura(
+                        rs.getInt("id_detalles_factura"),
+                        rs.getInt("id_producto"),
+                        rs.getInt("cantidad"),
+                        rs.getDouble("precio_unitario"),
+                        rs.getInt("id_factura")
+                ) );
             }
         }
         return lista;
