@@ -15,6 +15,7 @@ CREATE TABLE producto (
     desarrollador VARCHAR(50) NOT NULL,
     stock INT NOT NULL DEFAULT 0,
     precio DOUBLE NOT NULL
+    activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE factura (
@@ -57,3 +58,4 @@ VALUES
     ('The Legend of Zelda: Tears of the Kingdom', 'Nintendo Switch', 'Nintendo', 10, 1399.00),
     ('God of War Ragnarok', 'PS5', 'Santa Monica Studio', 8, 1299.00),
     ('Halo Infinite', 'Xbox Series X', '343 Industries', 12, 899.00);
+CHECK (stock >= 0)
