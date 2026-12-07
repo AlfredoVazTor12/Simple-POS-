@@ -88,8 +88,8 @@ public class Actions {
     }
 
     public List<Producto> leerProductos() throws SQLException {
+        WHERE activo = TRUE
         List<Producto> lista = new ArrayList<>();
-        try (PreparedStatement stmt = connection.Query("SELECT * FROM producto");
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
                 lista.add(new Producto(
@@ -182,12 +182,7 @@ public class Actions {
         }
     }
 
-    public void eliminarProducto(int idProducto) throws SQLException {
-        try (PreparedStatement stmt = connection.Query(
-                "DELETE FROM producto WHERE id_producto = ?", idProducto)) {
-            stmt.executeUpdate();
-        }
-    }
+UPDATE producto SET activo = FALSE
 
     public void eliminarFactura(int idFactura) throws SQLException {
         try (PreparedStatement stmt = connection.Query(
@@ -202,4 +197,5 @@ public class Actions {
             stmt.executeUpdate();
         }
     }
+    
 }
