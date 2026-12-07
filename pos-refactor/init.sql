@@ -13,8 +13,8 @@ CREATE TABLE producto (
     producto VARCHAR(50) NOT NULL,
     plataforma VARCHAR(50) NOT NULL,
     desarrollador VARCHAR(50) NOT NULL,
-    stock INT NOT NULL DEFAULT 0,
-    precio DOUBLE NOT NULL
+    stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    precio DOUBLE NOT NULL CHECK (precio > 0),
     activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
@@ -29,7 +29,7 @@ CREATE TABLE factura (
 CREATE TABLE detalles_factura (
     id_detalles_factura INT AUTO_INCREMENT PRIMARY KEY,
     id_producto INT NOT NULL,
-    cantidad INT NOT NULL,
+    cantidad INT NOT NULL CHECK (cantidad > 0),
     precio_unitario DOUBLE NOT NULL,
     id_factura INT NOT NULL,
     FOREIGN KEY (id_producto) REFERENCES producto(id_producto),
@@ -58,4 +58,3 @@ VALUES
     ('The Legend of Zelda: Tears of the Kingdom', 'Nintendo Switch', 'Nintendo', 10, 1399.00),
     ('God of War Ragnarok', 'PS5', 'Santa Monica Studio', 8, 1299.00),
     ('Halo Infinite', 'Xbox Series X', '343 Industries', 12, 899.00);
-CHECK (stock >= 0)
